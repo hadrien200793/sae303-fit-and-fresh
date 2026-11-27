@@ -1,12 +1,253 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fit & Fresh - SAÉ 3.03</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Que mange le monde ? Calories par habitant, 1961-2024</title>
+<meta name="description" content="Carte interactive de l'évolution des apports en calories (protéines animales et végétales, lipides, glucides) dans 191 pays depuis 1961.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1a1d;--panel:#152428;--line:#2a3f44;--txt:#e8efee;--mut:#a3b6b8;--nodata:#1b2c30;
+--a:#e0566f;--p:#58b878;--f:#f0b429;--c:#5b9bf0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:400 1rem/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+a{color:#9fd0ff}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;padding:1.2rem clamp(1rem,4vw,3rem) .4rem;flex-wrap:wrap}
+h1{margin:0;font-weight:800;font-size:clamp(2rem,6vw,4.2rem);line-height:1;letter-spacing:-.02em}
+.lead{margin:.5rem 0 0;color:var(--mut);max-width:52ch}
+#bigyear{font-weight:800;font-size:clamp(3.5rem,13vw,9rem);line-height:.85;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+main{padding:0 clamp(1rem,4vw,3rem) 2rem}
+.bar{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center;margin:1rem 0}
+.grp{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.grp>span{color:var(--mut);font-size:.9rem;margin-right:.2rem}
+button,select{font:inherit;color:var(--txt);background:var(--panel);border:1.5px solid var(--line);border-radius:.6rem;padding:.55rem .85rem;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{border-color:currentColor;background:#1d3238}
+.chip i{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:.5em;background:currentColor}
+.chip[data-k=a]{color:var(--a)}.chip[data-k=p]{color:var(--p)}.chip[data-k=f]{color:var(--f)}.chip[data-k=c]{color:var(--c)}
+.chip span,.seg span{color:var(--txt)}
+.seg[aria-pressed=true]{border-color:#fff}
+.layout{display:grid;gap:1rem;grid-template-columns:1fr}
+@media(min-width:960px){.layout{grid-template-columns:minmax(0,1fr) 22rem}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:1rem;padding:1rem}
+#map{width:100%;height:auto;display:block;touch-action:manipulation}
+#map path{stroke:#0e1a1d;stroke-width:.5;cursor:pointer;transition:fill .25s}
+#map path.dim{opacity:.4}
+#map path.rk{stroke:#fff;stroke-width:1.4}
+#mapmsg{color:var(--mut);padding:1rem}
+#legend{display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center;color:var(--mut);font-size:.9rem}
+#grad{width:min(14rem,50vw);height:.7rem;border-radius:.4rem}
+h2{font-size:1.15rem;margin:0 0 .6rem}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+ol button{width:100%;text-align:left;display:grid;grid-template-columns:1.6rem 1fr auto;gap:.4rem;align-items:center;position:relative;overflow:hidden;padding:.4rem .7rem}
+ol button .fill{position:absolute;inset:0 auto 0 0;opacity:.28;z-index:0}
+ol button>*:not(.fill){position:relative;z-index:1}
+.tt{position:fixed;pointer-events:none;background:#000d;border:1px solid var(--line);padding:.35rem .6rem;border-radius:.5rem;font-size:.9rem;display:none;z-index:5}
+#timeline{display:flex;align-items:center;gap:.8rem;margin:.8rem 0}
+#yr{flex:1;min-width:0;height:44px;accent-color:#fff}
+.story{display:grid;gap:1rem;margin-top:1.5rem}
+@media(min-width:760px){.story{grid-template-columns:repeat(2,1fr)}}
+.story p{margin:0;max-width:62ch}.story b{font-weight:800}
+footer{padding:1rem clamp(1rem,4vw,3rem) 2rem;color:var(--mut);font-size:.9rem}
+dialog{width:min(46rem,96vw);max-height:94vh;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:1rem;padding:1rem 1.2rem}
+dialog::backdrop{background:#000b}
+.close{float:right}
+#gauges{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;margin:.8rem 0}
+@media(min-width:620px){#gauges{grid-template-columns:repeat(4,1fr)}}
+.g{text-align:center}.g svg{width:100%;max-width:150px}
+.g b{display:block;font-size:1.3rem}
+#chart{width:100%;height:auto;touch-action:pan-y}
+@media(prefers-reduced-motion:reduce){#map path{transition:none}}
+</style>
 </head>
 <body>
-    <h1>Projet Fit & Fresh</h1>
-    <p>La nourriture pour être en bonne santé</p>
+<header>
+  <div>
+    <h1>Que mange le monde ?</h1>
+    <p class="lead">Calories disponibles par personne et par jour dans 191 pays, réparties entre protéines animales, protéines végétales, lipides et glucides.</p>
+  </div>
+  <div id="bigyear" aria-hidden="true">2024</div>
+</header>
+<main>
+  <div class="bar" role="group" aria-label="Filtres">
+    <div class="grp" id="cats"><span>Afficher</span></div>
+    <div class="grp"><span>Classer</span>
+      <button class="seg" id="mtop" aria-pressed="true">Les plus élevés</button>
+      <button class="seg" id="mbot" aria-pressed="false">Les plus bas</button>
+    </div>
+    <div class="grp"><label for="pick">Pays</label><select id="pick"><option value="">Choisir un pays…</option></select></div>
+  </div>
+
+  <div id="timeline">
+    <button id="play" aria-label="Lancer l'animation des années">▶ Lecture</button>
+    <label class="sr" for="yr">Année</label>
+    <input type="range" id="yr" min="1961" max="2024" value="2024">
+  </div>
+
+  <div class="layout">
+    <section class="card" aria-label="Carte du monde">
+      <svg id="map" viewBox="0 0 960 500" role="img" aria-label="Carte du monde colorée selon la sélection. La liste du classement donne les mêmes informations en texte."></svg>
+      <p id="mapmsg">Chargement de la carte…</p>
+      <div id="legend"></div>
+    </section>
+    <aside class="card" aria-live="polite">
+      <h2 id="rkt"></h2>
+      <ol id="rank"></ol>
+    </aside>
+  </div>
+
+  <section class="story" aria-labelledby="st">
+    <h2 id="st" style="grid-column:1/-1">Ce que montrent les données</h2>
+    <p>L'apport moyen est passé d'environ <b>2 290 kcal</b> par personne et par jour en 1961 à <b>2 990 kcal</b> en 2024 (moyenne simple des pays). La hausse vient surtout des lipides et des glucides.</p>
+    <p>La Chine illustre le basculement : ses lipides sont passés de <b>133 à 879 kcal</b> et ses protéines animales de <b>13 à 212 kcal</b>, pour un total qui a plus que doublé (1 426 à 3 496 kcal).</p>
+    <p>Aux États-Unis, les lipides atteignent <b>1 661 kcal</b> en 2024 contre 1 023 en 1961. En France, ils passent de 949 à 1 329 kcal tandis que les glucides reculent de 1 799 à 1 632 kcal.</p>
+    <p>Les écarts restent très grands : en 2024, l'Islande fournit <b>419 kcal</b> de protéines animales par habitant, la République démocratique du Congo <b>15 kcal</b>.</p>
+  </section>
+</main>
+<footer>
+  Source : FAO (2026), traitement Our World in Data. Les valeurs sont des disponibilités alimentaires moyennes, pas des consommations mesurées. <a href="mentions-legales.html">Mentions légales</a>
+</footer>
+
+<div class="tt" id="tt"></div>
+<dialog id="dlg" aria-labelledby="dt">
+  <button class="close" id="dclose" aria-label="Fermer la fiche pays">Fermer</button>
+  <h2 id="dt" style="font-size:1.8rem;margin:0"></h2>
+  <p id="dsum"></p>
+  <div id="gauges"></div>
+  <svg id="chart" viewBox="0 0 640 300" role="img" aria-label="Évolution des calories par catégorie depuis 1961"></svg>
+  <label for="cy">Année affichée : <output id="cyo"></output></label>
+  <input type="range" id="cy" min="1961" max="2024" style="width:100%;height:44px;accent-color:#fff">
+  <p style="color:var(--mut);font-size:.9rem">Les jauges montrent la part de chaque catégorie dans le total de calories. Survolez ou touchez le graphique pour changer d'année.</p>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script>
+// ---------- Données et état ----------
+const CATS=[{k:'a',n:'Protéines animales',c:'#e0566f'},{k:'p',n:'Protéines végétales',c:'#58b878'},
+            {k:'f',n:'Lipides (gras)',c:'#f0b429'},{k:'c',n:'Glucides',c:'#5b9bf0'}];
+const COL=Object.fromEntries(CATS.map(c=>[c.k,c.c])), NAME=Object.fromEntries(CATS.map(c=>[c.k,c.n]));
+const fmt=new Intl.NumberFormat('fr-FR');
+const GEO_URL='https://cdn.jsdelivr.net/gh/johan/world.geo.json@master/countries.geo.json';
+let D,Y0,sel=new Set(['a']),mode='top',year=2024,lo=0,hi=1,timer=null,paths=null,cc=null,cyear=2024;
+const $=s=>document.querySelector(s);
+
+// Valeur d'un pays pour l'année : somme des catégories sélectionnées (null si donnée absente)
+function val(code,y){const c=D[code],i=y-Y0;if(!c)return null;let s=0;
+  for(const k of sel){const v=c[k][i];if(v==null)return null;s+=v}return s}
+// Catégorie dominante parmi la sélection
+function dom(code,y){let best=null,bv=-1;for(const k of sel){const v=D[code][k][y-Y0];if(v!=null&&v>bv){bv=v;best=k}}return best}
+
+// Bornes de l'échelle de couleur sur toutes les années, pour comparer les années entre elles
+function bounds(){lo=Infinity;hi=-Infinity;
+  for(const code in D)for(let y=Y0;y<=2024;y++){const v=val(code,y);if(v!=null){if(v<lo)lo=v;if(v>hi)hi=v}}}
+
+function color(code){const v=val(code,year);if(v==null)return '#1b2c30';
+  const base=sel.size===1?COL[[...sel][0]]:COL[dom(code,year)];
+  const t=(v-lo)/(hi-lo||1);
+  return d3.interpolateRgb('#1f343a',base)(.12+.88*Math.min(1,Math.max(0,t)))}
+
+// ---------- Interface ----------
+function buildControls(){
+  const box=$('#cats');
+  CATS.forEach(c=>{const b=document.createElement('button');b.className='chip';b.dataset.k=c.k;
+    b.setAttribute('aria-pressed',sel.has(c.k));b.innerHTML=`<i></i><span>${c.n}</span>`;
+    b.onclick=()=>{if(sel.has(c.k)){if(sel.size>1)sel.delete(c.k)}else sel.add(c.k);
+      b.setAttribute('aria-pressed',sel.has(c.k));
+      document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',sel.has(x.dataset.k)));refresh(true)};
+    box.append(b)});
+  const pick=$('#pick');
+  Object.entries(D).sort((a,b)=>a[1].n.localeCompare(b[1].n)).forEach(([k,c])=>pick.add(new Option(c.n,k)));
+  pick.onchange=()=>{if(pick.value)openCountry(pick.value);pick.value=''};
+  $('#mtop').onclick=()=>{mode='top';$('#mtop').setAttribute('aria-pressed',true);$('#mbot').setAttribute('aria-pressed',false);refresh()};
+  $('#mbot').onclick=()=>{mode='bot';$('#mbot').setAttribute('aria-pressed',true);$('#mtop').setAttribute('aria-pressed',false);refresh()};
+  $('#yr').oninput=e=>{year=+e.target.value;refresh()};
+  $('#play').onclick=()=>{
+    if(timer){clearInterval(timer);timer=null;$('#play').textContent='▶ Lecture';return}
+    $('#play').textContent='❚❚ Pause';if(year>=2024)year=1961;
+    timer=setInterval(()=>{year=year>=2024?1961:year+1;refresh()},350)};
+}
+
+function ranking(){
+  const list=Object.keys(D).map(k=>[k,val(k,year)]).filter(x=>x[1]!=null).sort((a,b)=>mode==='top'?b[1]-a[1]:a[1]-b[1]).slice(0,10);
+  return list}
+
+function refresh(rescale){
+  if(rescale)bounds();
+  $('#bigyear').textContent=year;$('#yr').value=year;
+  const label=[...sel].map(k=>NAME[k].toLowerCase()).join(' + ');
+  const rk=ranking(),set=new Set(rk.map(x=>x[0]));
+  $('#rkt').textContent=`${mode==='top'?'10 pays les plus élevés':'10 pays les plus bas'} en ${year} : ${label}`;
+  const max=Math.max(...rk.map(x=>x[1]));
+  $('#rank').innerHTML=rk.map(([k,v],i)=>`<li><button data-k="${k}"><span class="fill" style="width:${100*v/max}%;background:${COL[sel.size===1?[...sel][0]:dom(k,year)]}"></span><span>${i+1}</span><span>${D[k].n}</span><span>${fmt.format(v)} kcal</span></button></li>`).join('');
+  document.querySelectorAll('#rank button').forEach(b=>b.onclick=()=>openCountry(b.dataset.k));
+  if(paths)paths.attr('fill',d=>color(d.id)).classed('rk',d=>set.has(d.id)).classed('dim',d=>!set.has(d.id));
+  // Légende
+  $('#legend').innerHTML=sel.size===1
+    ?`<span>${fmt.format(lo)} kcal</span><span id="grad" style="background:linear-gradient(90deg,#2a444b,${COL[[...sel][0]]})"></span><span>${fmt.format(hi)} kcal</span><span>Gris : pas de donnée</span>`
+    :CATS.filter(c=>sel.has(c.k)).map(c=>`<span><b style="color:${c.c}">●</b> ${c.n} dominante</span>`).join('')+`<span>Plus la teinte est vive, plus le total est élevé</span>`;
+}
+
+// ---------- Carte ----------
+function drawMap(geo){
+  const flip=c=>Array.isArray(c[0][0])?c.map(flip):c.slice().reverse();
+  const feats=geo.features.filter(f=>f.id!=='ATA').map(f=>{
+    // d3 suit l'orientation sphérique : si l'aire dépasse un hémisphère, on inverse le sens des anneaux
+    if(d3.geoArea(f)>2*Math.PI)f.geometry.coordinates=f.geometry.type==='Polygon'?f.geometry.coordinates.map(r=>r.slice().reverse()):f.geometry.coordinates.map(p=>p.map(r=>r.slice().reverse()));
+    return f});
+  const proj=d3.geoNaturalEarth1().fitSize([960,500],{type:'FeatureCollection',features:feats});
+  const path=d3.geoPath(proj),tt=$('#tt');
+  paths=d3.select('#map').selectAll('path').data(feats).join('path').attr('d',path)
+    .on('pointermove',(e,d)=>{if(e.pointerType!=='mouse'||!D[d.id])return;const v=val(d.id,year);
+      tt.style.display='block';tt.style.left=e.clientX+14+'px';tt.style.top=e.clientY+14+'px';
+      tt.textContent=`${D[d.id].n} : ${v==null?'pas de donnée':fmt.format(v)+' kcal'}`})
+    .on('pointerleave',()=>tt.style.display='none')
+    .on('click',(e,d)=>{tt.style.display='none';if(D[d.id])openCountry(d.id)});
+  $('#mapmsg').remove();refresh();
+}
+
+// ---------- Fiche pays ----------
+function openCountry(code){cc=code;cyear=year;$('#dt').textContent=D[code].n;$('#cy').value=cyear;drawChart();drawGauges();
+  const c=D[code],tot=y=>CATS.reduce((s,x)=>s+(c[x.k][y-Y0]||0),0);
+  $('#dsum').textContent=`Entre 1961 et 2024, l'apport total est passé de ${fmt.format(tot(1961))} à ${fmt.format(tot(2024))} kcal par personne et par jour.`;
+  if(!$('#dlg').open)$('#dlg').showModal()}
+
+function drawGauges(){
+  const c=D[cc],i=cyear-Y0,vals=CATS.map(x=>c[x.k][i]),tot=d3.sum(vals);
+  $('#cyo').textContent=cyear;
+  $('#gauges').innerHTML=CATS.map((x,j)=>{
+    const v=vals[j],sh=tot?v/tot:0,arc=d3.arc().innerRadius(38).outerRadius(52).startAngle(-Math.PI/2);
+    return `<div class="g"><svg viewBox="-60 -60 120 70" aria-hidden="true"><path d="${arc({endAngle:Math.PI/2})}" fill="#223539"/><path d="${arc({endAngle:-Math.PI/2+Math.PI*sh})}" fill="${x.c}"/></svg>
+    <b style="color:${x.c}">${v==null?'–':fmt.format(v)} kcal</b><span>${x.n}</span><br><small>${Math.round(sh*100)} % du total</small></div>`}).join('');
+  d3.select('#cur').attr('transform',`translate(${X(cyear)},0)`)}
+
+let X;
+function drawChart(){
+  const c=D[cc],W=640,H=300,m={l:46,r:10,t:10,b:26},keys=['c','f','p','a'];
+  const rows=d3.range(Y0,2025).filter(y=>keys.every(k=>c[k][y-Y0]!=null)).map(y=>({y,...Object.fromEntries(keys.map(k=>[k,c[k][y-Y0]]))}));
+  X=d3.scaleLinear([Y0,2024],[m.l,W-m.r]);
+  const Yt=d3.scaleLinear([0,d3.max(rows,r=>keys.reduce((s,k)=>s+r[k],0))*1.05],[H-m.b,m.t]);
+  const area=d3.area().x(d=>X(d.data.y)).y0(d=>Yt(d[0])).y1(d=>Yt(d[1]));
+  const svg=d3.select('#chart').html('');
+  svg.selectAll('.s').data(d3.stack().keys(keys)(rows)).join('path').attr('d',area).attr('fill',s=>COL[s.key]).attr('opacity',.9);
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(X).ticks(7).tickFormat(d3.format('d'))).attr('color','#a3b6b8');
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(Yt).ticks(5).tickFormat(d=>fmt.format(d))).attr('color','#a3b6b8');
+  svg.append('g').attr('id','cur').append('line').attr('y1',m.t).attr('y2',H-m.b).attr('stroke','#fff').attr('stroke-width',2);
+  const move=e=>{const r=$('#chart').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;
+    cyear=Math.round(Math.min(2024,Math.max(Y0,X.invert(x))));$('#cy').value=cyear;drawGauges()};
+  svg.on('pointermove',move).on('pointerdown',move);
+}
+$('#cy')&&($('#cy').oninput=e=>{cyear=+e.target.value;drawGauges()});
+$('#dclose').onclick=()=>$('#dlg').close();
+$('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
+
+// ---------- Démarrage ----------
+fetch('data/donnees.json').then(r=>r.json()).then(j=>{
+  D=j.countries;Y0=j.years[0];buildControls();bounds();refresh();
+  fetch(GEO_URL).then(r=>r.json()).then(drawMap).catch(()=>{$('#mapmsg').textContent='Le fond de carte n\'a pas pu être chargé. Le classement et la liste de pays restent utilisables.'});
+}).catch(()=>{$('#mapmsg').textContent='Les données n\'ont pas pu être chargées. Ouvrez le site via un serveur (GitHub Pages ou « python -m http.server »).'});
+</script>
 </body>
 </html>
