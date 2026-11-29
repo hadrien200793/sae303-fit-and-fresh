@@ -42,13 +42,17 @@
   <!-- Filtres : catégories (cumulables), classement, recherche -->
   <div class="bar" role="group" aria-label="Filtres">
     <div class="grp" id="cats"><span>Afficher</span></div>
+    <div class="grp"><span>Vue</span>
+      <button class="seg" id="vcol" aria-pressed="true">Couleurs</button>
+      <button class="seg" id="vsym" aria-pressed="false">Symboles</button>
+    </div>
     <div class="grp"><span>Classer</span>
       <button class="seg" id="mtop" aria-pressed="true">Les plus élevés</button>
       <button class="seg" id="mbot" aria-pressed="false">Les plus bas</button>
     </div>
     <div class="grp">
       <label for="pick">Rechercher un pays</label>
-      <input id="pick" type="search" list="countries" autocomplete="off" placeholder="Ex : Japan">
+      <input id="pick" type="search" list="countries" autocomplete="off" placeholder="Ex : Japon">
       <datalist id="countries"></datalist>
       <button id="resetview" type="button">Réinitialiser la vue</button>
       <span id="smsg" role="status"></span>
