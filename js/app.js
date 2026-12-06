@@ -8,12 +8,17 @@ const CATS=[{k:'a',n:'Protéines animales',c:'#FF7A59'},{k:'p',n:'Protéines vé
             {k:'f',n:'Lipides (gras)',c:'#FFC531'},{k:'c',n:'Glucides',c:'#5EC8E5'}];
 const COL=Object.fromEntries(CATS.map(c=>[c.k,c.c])), NAME=Object.fromEntries(CATS.map(c=>[c.k,c.n]));
 const fmt=new Intl.NumberFormat('fr-FR');
-const GEO_URL='https://cdn.jsdelivr.net/gh/johan/world.geo.json@master/countries.geo.json';
+// Fond de carte : fichier hébergé dans le dépôt (180 pays, identifiés par leur code ISO à trois lettres)
+const GEO_LOCAL='data/countries.geo.json';
+// Adaptation à l'appareil : sur petit écran le classement est réduit à 5 pays (lecture plus simple)
+const PETIT=matchMedia('(max-width:700px)');const nTop=()=>PETIT.matches?5:10;
 let view='color',ZK=1,ig=null,syms=null,symEv=null;const CEN={},RANK={};
 // Échelle de couleur NON LINÉAIRE : 6 classes définies par des quantiles de toutes les valeurs (tous pays, toutes années).
 // 40 % des valeurs sont dans la classe la plus sombre, seulement 4 % dans la plus vive : les teintes sombres dominent
 // et les pays du haut du classement ressortent nettement.
 let TH=[];const QP=[.4,.65,.8,.9,.96],OP=[.2,.34,.5,.68,.85,1];
+let seuilOn=false,seuilTouched=false; // « mettre en valeur les pays ≥ seuil » (TP SVG)
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches; // pas d'animation si l'utilisateur les déconseille
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); // recherche sans accents
 let D,Y0,sel=new Set(['a']),mode='top',year=2024,lo=0,hi=1,timer=null,paths=null,cc=null,cyear=2024;
 const $=s=>document.querySelector(s);
@@ -57,6 +62,9 @@ function buildControls(){
     const names=c=>[norm(c.n),norm(c.en)],hit=byName.find(([k,c])=>names(c).includes(q))||byName.find(([k,c])=>names(c).some(n=>n.startsWith(q)))||byName.find(([k,c])=>names(c).some(n=>n.includes(q)));
     $('#smsg').textContent=hit?'':'Aucun pays trouvé.';if(hit){pick.value=hit[1].n;openCountry(hit[0],true)}};
   $('#mtop').onclick=()=>{mode='top';$('#mtop').setAttribute('aria-pressed',true);$('#mbot').setAttribute('aria-pressed',false);refresh()};
+  // Seuil : case à cocher + champ numérique ; modifier le champ active la case
+  $('#seuilOn').onchange=e=>{seuilOn=e.target.checked;refresh()};
+  $('#seuil').oninput=()=>{seuilTouched=true;seuilOn=true;$('#seuilOn').checked=true;refresh()};
   $('#vcol').onclick=()=>setView('color');$('#vsym').onclick=()=>setView('sym');
   $('#mbot').onclick=()=>{mode='bot';$('#mbot').setAttribute('aria-pressed',true);$('#mtop').setAttribute('aria-pressed',false);refresh()};
   $('#yr').oninput=e=>{year=+e.target.value;refresh()};
@@ -67,7 +75,7 @@ function buildControls(){
 }
 
 function ranking(){
-  const list=Object.keys(D).map(k=>[k,val(k,year)]).filter(x=>x[1]!=null).sort((a,b)=>mode==='top'?b[1]-a[1]:a[1]-b[1]).slice(0,10);
+  const list=Object.keys(D).map(k=>[k,val(k,year)]).filter(x=>x[1]!=null).sort((a,b)=>mode==='top'?b[1]-a[1]:a[1]-b[1]).slice(0,nTop());
   return list}
 
 function refresh(rescale){
@@ -75,12 +83,15 @@ function refresh(rescale){
   $('#bigyear').textContent=year;$('#yr').value=year;
   const label=[...sel].map(k=>NAME[k].toLowerCase()).join(' + ');
   const rk=ranking(),set=new Set(rk.map(x=>x[0]));
-  $('#rkt').textContent=`${mode==='top'?'10 pays les plus élevés':'10 pays les plus bas'} en ${year} : ${label}`;
+  $('#rkt').textContent=`${nTop()} pays ${mode==='top'?'les plus élevés':'les plus bas'} en ${year} : ${label}`;
   $('#rkn').textContent=sel.size===1?'':'Total en kcal des catégories cochées ; le détail apparaît au survol.';
   const max=Math.max(...rk.map(x=>x[1]));
   $('#rank').innerHTML=rk.map(([k,v],i)=>{const dt=detail(k,year);return `<li><button data-k="${k}" title="${dt}" aria-label="${D[k].n} : ${fmt.format(v)} kcal (${dt})"><span class="fill" style="width:${100*v/max}%;background:${BASE}"></span><span>${i+1}</span><span>${D[k].n}${sel.size>1?`<small class="det">${dt}</small>`:''}</span><span>${fmt.format(v)} kcal</span></button></li>`}).join('');
   document.querySelectorAll('#rank button').forEach(b=>b.onclick=()=>openCountry(b.dataset.k,true));
-  if(paths)paths.attr('fill',d=>color(d.id)).classed('rk',d=>set.has(d.id));
+  // Seuil proposé par défaut : le 80e centile des valeurs, tant que l'utilisateur n'a pas saisi le sien
+  if(!seuilTouched&&TH.length)$('#seuil').value=Math.round(TH[2]);
+  $('#seuilN').textContent=seuilOn?`${Object.keys(D).filter(k=>!below(k)).length} pays`:'';
+  if(paths)paths.attr('fill',d=>color(d.id)).classed('rk',d=>set.has(d.id)).classed('below',d=>below(d.id));
   // Légende
   // Légende : les 6 classes avec leurs bornes en kcal
   const r0=x=>fmt.format(Math.round(x));
@@ -89,9 +100,21 @@ function refresh(rescale){
     return `<span style="display:inline-flex;align-items:center;gap:.3rem"><i style="width:1.1em;height:.9em;border-radius:.2em;background:${c.formatRgb()};border:1px solid #55675C"></i>${t}</span>`}).join('');
   $('#legend').innerHTML=`<span>kcal par jour, en 6 classes :</span>${cls}`
     +(sel.size>1?`<span>Couleur mélangée : ${[...sel].map(k=>`<b style="color:${COL[k]}">●</b> ${NAME[k]}`).join(' + ')}</span>`:'')
-    +`<span><i style="display:inline-block;width:1.4em;height:.8em;vertical-align:middle;background:repeating-linear-gradient(45deg,#1B2420 0 3px,#55675C 3px 5px)"></i> Pas de donnée</span><span>Contour blanc : les 10 du classement</span>`;
+    +`<span><i style="display:inline-block;width:1.4em;height:.8em;vertical-align:middle;background:repeating-linear-gradient(45deg,#1B2420 0 3px,#55675C 3px 5px)"></i> Pas de donnée</span><span>Contour blanc : les ${nTop()} du classement</span>`;
   drawSymbols();
+  if(!timer)$('#yearlive').textContent=`Année ${year}`; // annonce aux lecteurs d'écran (pas pendant l'animation)
+  if($('#alt').open)buildTable();
 }
+
+// ---------- Alternative textuelle à la carte : tableau de toutes les valeurs de l'année ----------
+function buildTable(){
+  const rows=Object.entries(D).filter(([k,c])=>c.a[year-Y0]!=null)
+    .map(([k,c])=>({n:c.n,v:CATS.map(x=>c[x.k][year-Y0])})).map(r=>({...r,t:d3.sum(r.v)})).sort((a,b)=>b.t-a.t);
+  $('#alttab').innerHTML=`<caption>Calories par personne et par jour en ${year} (kcal)</caption><thead><tr><th scope="col">Pays</th>${CATS.map(x=>`<th scope="col">${x.n}</th>`).join('')}<th scope="col">Total</th></tr></thead><tbody>`
+    +rows.map(r=>`<tr><th scope="row">${r.n}</th>${r.v.map(v=>`<td>${fmt.format(v)}</td>`).join('')}<td><b>${fmt.format(r.t)}</b></td></tr>`).join('')+'</tbody>';
+}
+$('#alt').addEventListener('toggle',()=>{if($('#alt').open)buildTable()});
+PETIT.addEventListener('change',()=>{if(D)refresh()});
 
 // ---------- Vue « Symboles » : une icône par pays, taille proportionnelle aux kcal ----------
 // Icônes en formes pleines dessinées dans un carré de ±12, centrées sur (0,0)
@@ -107,12 +130,14 @@ const layers=k=>`<g class="o">${ICON[k]}</g><g class="f">${ICON[k]}</g>`;
 // Position et taille d'une icône (d.r, calculée d'après le rang) ; elle rétrécit un peu au zoom
 function symT(d){const [x,y]=CEN[d.id],s=d.r/12/Math.pow(ZK,.65);return `translate(${x},${y}) scale(${s})`}
 // Opacité d'après le rang ; les autres pays sont estompés quand un pays est en focus
-function symOp(d){return d.o*(focusId&&d.id!==focusId?.5:1)}
+function symOp(d){return d.o*(focusId&&d.id!==focusId?.5:1)*(below(d.id)?.25:1)}
+// Vrai si le pays est sous le seuil (ou sans donnée) alors que la mise en valeur est active
+function below(id){if(!seuilOn)return false;const v=val(id,year);return v==null||v<+$('#seuil').value}
 function setView(v){view=v;
   $('#vcol').setAttribute('aria-pressed',v==='color');$('#vsym').setAttribute('aria-pressed',v==='sym');refresh()}
 
 // Taille et opacité selon le RANG (et non les kcal) : le 1er est le plus gros, puis chaque pays est un peu plus petit
-// que le précédent, jusqu'au dernier qui est minuscule. La courbe est « concave » (puissance 2,2) : seuls les
+// que le précédent, jusqu'au dernier qui est minuscule. La courbe est « concave » (puissance 2,6) : seuls les
 // premiers rangs sont grands, la grande majorité des pays reste petite, ce qui garde la carte lisible.
 // « Les plus élevés » : rang 1 = apport le plus fort ; « Les plus bas » : rang 1 = apport le plus faible.
 function drawSymbols(){
@@ -121,8 +146,8 @@ function drawSymbols(){
   if(view!=='sym')return;
   const items=Object.keys(D).filter(k=>CEN[k]&&val(k,year)!=null).map(k=>({id:k,v:val(k,year)}))
     .sort((a,b)=>mode==='top'?b.v-a.v:a.v-b.v);
-  const N=items.length,f=rank=>Math.pow(1-(rank-1)/(N-1),2.2); // 1 pour le rang 1, 0 pour le dernier
-  const size=rank=>3+19*f(rank),opac=rank=>.35+.65*Math.pow(f(rank),.8);
+  const N=items.length,f=rank=>Math.pow(1-(rank-1)/(N-1),2.6); // 1 pour le rang 1, 0 pour le dernier
+  const size=rank=>3+15*f(rank),opac=rank=>.35+.65*Math.pow(f(rank),.8);
   for(const k in RANK)delete RANK[k];
   items.forEach((d,i)=>{d.r=size(i+1);d.o=opac(i+1);RANK[d.id]=i+1});
   items.reverse(); // les petites icônes sont dessinées au-dessus des grandes
@@ -191,29 +216,74 @@ function setFocus(id){focusId=id;if(!paths)return;
 function openCountry(code,withZoom){setFocus(code);
   if(withZoom&&zoomTo(code))setTimeout(()=>showCountry(code),800);
   else{if(withZoom)$('#smsg').textContent='Territoire absent du fond de carte : pas de zoom possible.';showCountry(code)}}
-function showCountry(code){cc=code;cyear=year;$('#dt').textContent=D[code].n;$('#cy').value=cyear;drawChart();drawGauges();
+function showCountry(code){cc=code;cyear=year;$('#dt').textContent=D[code].n;$('#cy').value=cyear;cur=[0,0,0,0];stopReplay();buildGauges();drawChart(true);drawGauges(true);
   const c=D[code],tot=y=>CATS.reduce((s,x)=>s+(c[x.k][y-Y0]||0),0);
   $('#dsum').textContent=`Entre 1961 et 2024, l'apport total est passé de ${fmt.format(tot(1961))} à ${fmt.format(tot(2024))} kcal par personne et par jour.`;
   if(!$('#dlg').open)$('#dlg').showModal()}
 
-function drawGauges(){
+// Jauges en demi-cercle : un arc tracé en « stroke », dont la longueur visible (stroke-dasharray) est animée avec
+// element.animate() à l'ouverture de la fiche (technique du TP SVG), puis mise à jour directement.
+const ARC='M-45 0A45 45 0 0 1 45 0';
+function buildGauges(){
+  $('#gauges').innerHTML=CATS.map(x=>`<div class="g"><svg viewBox="-60 -58 120 66" aria-hidden="true"><path d="${ARC}" pathLength="100" fill="none" stroke="#2E3B34" stroke-width="14"/><path class="gv" d="${ARC}" pathLength="100" fill="none" stroke="${x.c}" stroke-width="14" stroke-dasharray="0 100"/></svg><b style="color:${x.c}"></b><span>${x.n}</span><br><small></small></div>`).join('')}
+function drawGauges(anim){
   const c=D[cc],i=cyear-Y0,vals=CATS.map(x=>c[x.k][i]),tot=d3.sum(vals);
   $('#cyo').textContent=cyear;
-  $('#gauges').innerHTML=CATS.map((x,j)=>{
-    const v=vals[j],sh=tot?v/tot:0,arc=d3.arc().innerRadius(38).outerRadius(52).startAngle(-Math.PI/2);
-    return `<div class="g"><svg viewBox="-60 -60 120 70" aria-hidden="true"><path d="${arc({endAngle:Math.PI/2})}" fill="#2E3B34"/><path d="${arc({endAngle:-Math.PI/2+Math.PI*sh})}" fill="${x.c}"/></svg>
-    <b style="color:${x.c}">${v==null?'–':fmt.format(v)} kcal</b><span>${x.n}</span><br><small>${Math.round(sh*100)} % du total</small></div>`}).join('');
-  d3.select('#cur').attr('transform',`translate(${X(cyear)},0)`)}
+  document.querySelectorAll('#gauges .g').forEach((g,j)=>{
+    const v=vals[j],sh=tot?v/tot:0,gv=g.querySelector('.gv'),to=`${sh*100} 100`;
+    gv.setAttribute('stroke-dasharray',to);
+    if(anim&&!REDUCED)gv.animate([{strokeDasharray:'0 100'},{strokeDasharray:to}],{duration:900,easing:'ease-out'});
+    g.querySelector('b').textContent=`${v==null?'–':fmt.format(v)} kcal`;
+    g.querySelector('small').textContent=`${Math.round(sh*100)} % du total`});
+  d3.select('#cur').attr('transform',`translate(${X(cyear)},0)`);
+  setPlate();
+}
+
+// ---------- Assiette (canvas) : technique du TP Canvas ----------
+// Les parts se rapprochent de leur cible avec une atténuation (x += (cible - x) * 0,12) à chaque image
+// (requestAnimationFrame), et l'animation s'arrête quand l'écart passe sous un seuil.
+const plate=$('#plate'),pctx=plate.getContext('2d'),ATTENUATION=.12,SEUIL_ARRET=.0005;
+let cur=[0,0,0,0],tgt=[0,0,0,0],plateTot=0,plateRaf=null;
+function setPlate(){
+  const c=D[cc],i=cyear-Y0,v=CATS.map(x=>c[x.k][i]||0);
+  plateTot=d3.sum(v);tgt=v.map(x=>plateTot?x/plateTot:0);
+  plate.setAttribute('aria-label',`Assiette en ${cyear} : `+CATS.map((x,j)=>`${x.n} ${Math.round(tgt[j]*100)} %`).join(', '));
+  if(REDUCED){cur=[...tgt];drawPlate();return}
+  if(plateRaf===null)plateRaf=requestAnimationFrame(drawPlate)}
+function drawPlate(){
+  const W=plate.width,R=W/2;let a=-Math.PI/2,moving=false;
+  pctx.clearRect(0,0,W,W);
+  pctx.beginPath();pctx.arc(R,R,R-3,0,2*Math.PI);pctx.fillStyle='#111815';pctx.fill();pctx.lineWidth=6;pctx.strokeStyle='#34443B';pctx.stroke();
+  cur=cur.map((c,i)=>{const d=tgt[i]-c;if(Math.abs(d)>SEUIL_ARRET){moving=true;return c+d*ATTENUATION}return tgt[i]});
+  cur.forEach((p,i)=>{if(p<.0005)return;
+    pctx.beginPath();pctx.moveTo(R,R);pctx.arc(R,R,R*.8,a,a+p*2*Math.PI);pctx.closePath();
+    pctx.fillStyle=CATS[i].c;pctx.fill();pctx.lineWidth=3;pctx.strokeStyle='#111815';pctx.stroke();a+=p*2*Math.PI});
+  pctx.beginPath();pctx.arc(R,R,R*.45,0,2*Math.PI);pctx.fillStyle='#1B2420';pctx.fill();
+  pctx.textAlign='center';pctx.fillStyle='#F4EFE0';pctx.font=`700 ${W*.11}px "DM Sans",sans-serif`;pctx.fillText(fmt.format(plateTot),R,R+W*.02);
+  pctx.fillStyle='#B3C2B8';pctx.font=`400 ${W*.05}px "DM Sans",sans-serif`;pctx.fillText('kcal / jour',R,R+W*.09);
+  plateRaf=moving?requestAnimationFrame(drawPlate):null}
+
+// Rejouer l'évolution 1961 → 2024 dans la fiche : une année toutes les ~130 ms, avec bouton Pause
+let rp=null,rpLast=0;
+function stopReplay(){if(rp)cancelAnimationFrame(rp);rp=null;$('#rep').textContent='▶ Rejouer 1961 → 2024'}
+function replayStep(ts){
+  if(ts-rpLast>130){rpLast=ts;if(cyear>=2024){stopReplay();return}cyear++;$('#cy').value=cyear;drawGauges()}
+  rp=requestAnimationFrame(replayStep)}
+$('#rep').onclick=()=>{if(rp){stopReplay();return}
+  cyear=Y0;$('#cy').value=cyear;drawGauges();$('#rep').textContent='❚❚ Pause';rp=requestAnimationFrame(replayStep)};
+$('#dlg').addEventListener('close',stopReplay);
 
 let X;
-function drawChart(){
+function drawChart(anim){
   const c=D[cc],W=640,H=300,m={l:46,r:10,t:10,b:26},keys=['c','f','p','a'];
   const rows=d3.range(Y0,2025).filter(y=>keys.every(k=>c[k][y-Y0]!=null)).map(y=>({y,...Object.fromEntries(keys.map(k=>[k,c[k][y-Y0]]))}));
   X=d3.scaleLinear([Y0,2024],[m.l,W-m.r]);
   const Yt=d3.scaleLinear([0,d3.max(rows,r=>keys.reduce((s,k)=>s+r[k],0))*1.05],[H-m.b,m.t]);
   const area=d3.area().x(d=>X(d.data.y)).y0(d=>Yt(d[0])).y1(d=>Yt(d[1]));
   const svg=d3.select('#chart').html('');
-  svg.selectAll('.s').data(d3.stack().keys(keys)(rows)).join('path').attr('d',area).attr('fill',s=>COL[s.key]).attr('opacity',.9);
+  const areas=svg.selectAll('.s').data(d3.stack().keys(keys)(rows)).join('path').attr('class','area').attr('d',area).attr('fill',s=>COL[s.key]).attr('opacity',.9);
+  // Les aires « poussent » depuis l'axe des abscisses à l'ouverture (animate, comme les barres du TP SVG)
+  if(anim&&!REDUCED)areas.each(function(){this.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:800,easing:'ease-out'})});
   svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(X).ticks(7).tickFormat(d3.format('d'))).attr('color','#A9C7B4');
   svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(Yt).ticks(5).tickFormat(d=>fmt.format(d))).attr('color','#A9C7B4');
   svg.append('g').attr('id','cur').append('line').attr('y1',m.t).attr('y2',H-m.b).attr('stroke','#F4EFE0').attr('stroke-width',2);
@@ -228,5 +298,5 @@ $('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()
 // ---------- Démarrage ----------
 fetch('data/donnees.json').then(r=>r.json()).then(j=>{
   D=j.countries;Y0=j.years[0];buildControls();bounds();refresh();
-  fetch(GEO_URL).then(r=>r.json()).then(drawMap).catch(()=>{$('#mapmsg').textContent='Le fond de carte n\'a pas pu être chargé. Le classement et la liste de pays restent utilisables.'});
+  fetch(GEO_LOCAL).then(r=>{if(!r.ok)throw new Error('absent');return r.json()}).then(drawMap).catch(()=>{$('#mapmsg').textContent='Le fond de carte n\'a pas pu être chargé. Le classement et la liste de pays restent utilisables.'});
 }).catch(()=>{$('#mapmsg').textContent='Les données n\'ont pas pu être chargées. Ouvrez le site via un serveur (GitHub Pages ou « python -m http.server »).'});

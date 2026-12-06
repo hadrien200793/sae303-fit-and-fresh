@@ -4,6 +4,9 @@
    cartes très arrondies, titres épais, boutons « pilule ».
    ========================================================== */
 
+/* Police hébergée dans le dépôt (DM Sans, licence OFL) : aucune requête vers Google Fonts */
+@font-face{font-family:"DM Sans";src:url("../fonts/DMSans.woff") format("woff");font-weight:100 1000;font-display:swap}
+
 /* ---------- 1. Variables de la charte ---------- */
 :root{
   /* ===== FOND DU SITE : ajuster ici (gris-vert très sombre, presque neutre) ===== */
@@ -27,7 +30,6 @@
 /* ---------- 2. Base ---------- */
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font:400 1rem/1.55 "DM Sans",system-ui,sans-serif}
-h1,h2,.brand,#bigyear{font-family:"Bricolage Grotesque",system-ui,sans-serif}
 a{color:var(--lime)}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -125,3 +127,69 @@ footer{padding:1rem clamp(1rem,4vw,3rem) 2rem;color:var(--mut);font-size:.9rem}
 .legal h2{margin-top:1.6rem;color:var(--lime)}
 
 @media(prefers-reduced-motion:reduce){#map .country{transition:none}}
+
+/* ---------- 10. Ajouts : seuil, assiette canvas, volet, modale, vidéo ---------- */
+input[type=number]{font:inherit;color:var(--txt);background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:.55rem .9rem;min-height:44px;width:6.5rem}
+input[type=checkbox]{width:1.3rem;height:1.3rem;accent-color:var(--lime)}
+button:disabled{opacity:.45;cursor:not-allowed}
+#map .country.below{opacity:.25}
+
+.area{transform-box:fill-box;transform-origin:50% 100%}
+.plate-row{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}
+#plate{width:min(100%,14rem);height:auto}
+
+.volet{overflow:hidden;transition:max-height .35s ease;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:.3rem 1rem;margin-bottom:1rem}
+.volet-invisible{max-height:3.6rem}
+.volet-visible{max-height:22rem}
+.volet-btn{background:none;border:0;box-shadow:none;width:100%;text-align:left;font-weight:700;padding-left:0}
+.volet-btn::after{content:" ▾"}
+.volet-visible .volet-btn::after{content:" ▴"}
+
+.zoombar{display:flex;gap:.5rem;margin:.6rem 0}
+.zoomwrap{overflow:auto;max-height:55vh;border:1px solid var(--line);border-radius:1rem;padding:.6rem}
+#mschema svg{width:100%;transform:scale(var(--zoom,1));transform-origin:top left;transition:transform .3s}
+#mschema text{fill:var(--txt);font:600 15px "DM Sans",sans-serif}
+#mschema text.ink{fill:var(--ink);font-weight:800}
+
+.video h2{margin-bottom:.8rem}
+.video video{width:100%;max-width:56rem;border-radius:1rem;background:#000;display:block}
+.controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.6rem 0}
+.vtime{display:flex;gap:.6rem;align-items:center;margin-top:.6rem;font-variant-numeric:tabular-nums}
+.vtime input{flex:1;height:44px;accent-color:var(--lime)}
+#snap{max-width:16rem;border-radius:.8rem;margin-top:.6rem}
+.video details{margin-top:.6rem;color:var(--mut)}
+.story{margin-bottom:1.5rem}
+@media(prefers-reduced-motion:reduce){.volet,#mschema svg{transition:none}}
+
+/* ---------- 11. Accessibilité, tableau, sections explicatives, adaptation mobile ---------- */
+.skip{position:absolute;left:.5rem;top:-4rem;background:var(--lime);color:var(--ink);padding:.6rem 1rem;border-radius:999px;font-weight:700;z-index:20}
+.skip:focus{top:.5rem}
+.hero>div:first-child{flex:1 1 30rem}
+.hint{color:var(--mut);font-size:.9rem;margin:.4rem 0 0}
+.hint.touch{display:none}
+@media(hover:none){.hint.touch{display:block}.hint.mouse{display:none}}
+#alt{margin-top:1rem}
+#alt summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.tablewrap{overflow:auto;max-height:26rem;margin-top:.6rem;border:1px solid var(--line);border-radius:1rem}
+#alttab{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+#alttab caption{text-align:left;padding:.6rem .8rem;color:var(--mut)}
+#alttab th,#alttab td{padding:.4rem .8rem;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+#alttab th:first-child,#alttab td:first-child{text-align:left;position:sticky;left:0;background:var(--panel)}
+#alttab thead th{position:sticky;top:0;background:var(--panel2)}
+.about{margin-top:1.5rem}
+.about h2{font-size:1.8rem;text-transform:uppercase}
+.choices{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+.choices article{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem}
+.choices h3{margin:0 0 .4rem;font-size:1.1rem;color:var(--lime)}
+.choices p{margin:0}
+.apropos{margin-top:1.5rem}
+.apropos p{max-width:70ch}
+@media(max-width:700px){
+  .top{grid-template-columns:1fr auto}
+  .baseline{grid-column:1/-1;order:3;text-align:left}
+  .pill{justify-self:end}
+  dialog{width:100vw;max-width:100vw;max-height:100vh;height:100vh;border-radius:0}
+  .mapctl{top:.6rem;right:.6rem}
+  .hero{border-radius:1.4rem}
+  #legend{font-size:.8rem}
+}

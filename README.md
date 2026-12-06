@@ -1,6 +1,6 @@
 # FitNFresh · Que mange le monde ?
 
-**Site :** https://[IDENTIFIANT-GITHUB].github.io/[NOM-DU-DEPOT]/ *(à compléter après l'activation de GitHub Pages)*
+**Site :** https://hadrien200793.github.io/sae303-fit-and-fresh/
 
 Visualisation interactive de l'évolution des calories disponibles par habitant et par jour dans 191 pays, de 1961 à 2024, selon leur origine : protéines animales, protéines végétales, lipides et glucides.
 
@@ -30,7 +30,7 @@ Le phénomène étudié est l'évolution de l'alimentation mondiale depuis 1961.
 
 ## Technologies
 
-HTML, CSS, JavaScript sans framework · [D3.js 7.9](https://d3js.org) (projection, zoom, échelles, aires) · SVG · Canvas · API Web Animations (`element.animate`) · `<dialog>` · `<video>`. D3, la police et les données sont hébergés dans le dépôt : aucune requête vers un service tiers, une fois le fond de carte installé (voir ci-dessous).
+HTML, CSS, JavaScript sans framework · [D3.js 7.9](https://d3js.org) (projection, zoom, échelles, aires) · SVG · Canvas · API Web Animations (`element.animate`) · `<dialog>` · `<video>`. D3, la police et les données sont hébergés dans le dépôt : aucune requête vers un service tiers, (polices, D3, données et fond de carte inclus).
 
 ## Structure du dépôt
 
@@ -42,21 +42,11 @@ js/app.js                carte, filtres, symboles, fiche pays, assiette canvas
 js/panels.js             volet déroulant et fenêtre modale avec zoom
 js/video.js              lecteur vidéo personnalisé
 data/donnees.json        données (191 pays x 64 années x 4 catégories)
-data/countries.geo.json  fond de carte (à télécharger, voir ci-dessous)
+data/countries.geo.json  fond de carte (180 pays, codes ISO à trois lettres)
 vendor/                  D3.js (licence ISC)
 fonts/                   DM Sans (licence OFL)
 media/                   vidéo de présentation, sous-titres, scénario
 ```
-
-## Installer le fond de carte (à faire une fois)
-
-Le site cherche d'abord `data/countries.geo.json` dans le dépôt, puis se replie sur un CDN. Pour qu'il soit totalement autonome (et pour simplifier les mentions légales), téléchargez le fichier :
-
-```
-curl -L -o data/countries.geo.json https://cdn.jsdelivr.net/gh/johan/world.geo.json@master/countries.geo.json
-```
-
-Puis supprimez dans `mentions-legales.html` la phrase sur le repli jsDelivr et indiquez la licence du fond de carte.
 
 ## Lancer le site en local
 
@@ -72,14 +62,14 @@ puis ouvrir http://localhost:8000.
 
 1. Créer un dépôt public sur github.com et y envoyer tous les fichiers (`git add .`, `git commit -m "Site FitNFresh"`, `git push`).
 2. Dans le dépôt : **Settings → Pages → Build and deployment → Source : Deploy from a branch**, branche `main`, dossier `/ (root)`, puis **Save**.
-3. Attendre une minute : l'adresse du site s'affiche en haut de la page Pages. La recopier en haut de ce README, et dans le Framapad de la SAÉ.
+3. Attendre une minute : l'adresse du site s'affiche en haut de la page Pages (ici https://hadrien200793.github.io/sae303-fit-and-fresh/). Vérifier qu'elle figure dans le Framapad de la SAÉ.
 4. Rappel : **c'est le code présent sur le dépôt le 14 décembre 2026 à 22 h qui est évalué.** Faire des commits réguliers.
 
 ## Avant le rendu : à compléter
 
-- [ ] `mentions-legales.html` : `[NOM]`, `[E-MAIL]`, licence du fond de carte, crédits de la vidéo.
+- [ ] `mentions-legales.html` : `[NOM]`, `[E-MAIL]`, licence du fond de carte (dépôt johan/world.geo.json), crédits de la vidéo.
 - [ ] `media/presentation.mp4` (+ `presentation.fr.vtt` déjà fourni) : voir `media/scenario-video.md`.
-- [ ] Adresse du site dans ce README et dans le Framapad.
+- [ ] Adresse du site dans le Framapad de la SAÉ.
 - [ ] Tester sur ordinateur, sur téléphone et au clavier (Tab, Entrée, Échap).
 
 ## Correspondance avec les critères de la SAÉ

@@ -1,0 +1,61 @@
+WEBVTT
+
+00:00.000 --> 00:04.047
+Bonjour, nous sommes Hadrien et Pepito, étudiants en MMI.
+
+00:04.047 --> 00:12.000
+Notre projet, FitNFresh, répond à une question : que mange le monde, et comment cela a-t-il changé depuis 1961 ?
+
+00:12.000 --> 00:17.363
+Nous avons utilisé les données de la FAO, publiées par Our World in Data.
+
+00:17.363 --> 00:30.000
+Elles donnent les calories disponibles par habitant et par jour dans 191 pays, réparties entre protéines animales, protéines végétales, lipides et glucides, de 1961 à 2024.
+
+00:30.000 --> 00:35.063
+La carte colore chaque pays selon la catégorie choisie.
+
+00:35.063 --> 00:39.573
+Plus la teinte est vive, plus l'apport est élevé.
+
+00:39.573 --> 00:47.121
+L'échelle compte six classes, pour bien distinguer les pays du haut du classement.
+
+00:47.121 --> 00:52.000
+Avec la frise, on voit l'évolution année après année.
+
+00:52.000 --> 00:57.600
+On peut aussi cocher plusieurs catégories.
+
+00:57.600 --> 01:10.000
+Les couleurs se mélangent et le classement additionne les calories, avec le détail au survol.
+
+01:10.000 --> 01:19.862
+En vue Symboles, chaque pays reçoit une icône : un pilon, une feuille, une goutte d'huile ou un épi de blé.
+
+01:19.862 --> 01:24.931
+La taille dépend du rang : le premier est le plus gros.
+
+01:24.931 --> 01:30.000
+Avec plusieurs catégories, on passe à de simples ronds.
+
+01:30.000 --> 01:48.000
+On peut zoomer sur la carte, chercher un pays par son nom, et mettre en valeur tous les pays au-dessus d'un seuil de calories.
+
+01:48.000 --> 02:01.895
+Un clic ouvre la fiche d'un pays, avec des jauges, une assiette animée et un graphique depuis 1961.
+
+02:01.895 --> 02:12.000
+Ici, aux États-Unis, les lipides représentent 42 % des calories en 2024.
+
+02:12.000 --> 02:25.361
+Le site s'adapte au téléphone : le classement est réduit à cinq pays et les interactions passent au toucher.
+
+02:25.361 --> 02:36.000
+Un tableau donne toutes les données en texte, et le site se parcourt aussi au clavier.
+
+02:36.000 --> 02:52.000
+Il est développé en HTML, CSS et JavaScript avec la bibliothèque D3, sans service externe, et ses mentions légales précisent les sources et les licences.
+
+02:52.000 --> 03:02.000
+Merci de votre attention.
