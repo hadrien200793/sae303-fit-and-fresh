@@ -1,0 +1,6 @@
+Dossier des médias du site.
+Placez ici la vidéo de présentation du projet :
+  presentation.mp4   (format conseillé)
+  presentation.webm  (facultatif, second format)
+  presentation.fr.vtt (sous-titres en français, recommandé pour l'accessibilité RGAA)
+N'utilisez que des médias dont vous détenez les droits (musique comprise), et citez-les dans mentions-legales.html.
