@@ -97,7 +97,8 @@
   <!-- Alternative textuelle à la carte (accessibilité, petits écrans) -->
   <details class="card" id="alt">
     <summary>Voir toutes les données en tableau (alternative textuelle à la carte)</summary>
-    <div class="tablewrap" tabindex="0" role="region" aria-label="Tableau des calories par pays"><table id="alttab"></table></div>
+    <p id="alttitle" class="note"></p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Tableau des calories par pays"><table id="alttab" aria-labelledby="alttitle"></table></div>
   </details>
 
   <!-- Texte d'accompagnement : constats issus des données -->

@@ -172,10 +172,19 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #alt summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .tablewrap{overflow:auto;max-height:26rem;margin-top:.6rem;border:1px solid var(--line);border-radius:1rem}
 #alttab{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
-#alttab caption{text-align:left;padding:.6rem .8rem;color:var(--mut)}
-#alttab th,#alttab td{padding:.4rem .8rem;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+#alttab th,#alttab td{padding:.4rem .7rem;border-top:1px solid var(--line);text-align:right}
+#alttab td{white-space:nowrap}
 #alttab th:first-child,#alttab td:first-child{text-align:left;position:sticky;left:0;background:var(--panel)}
-#alttab thead th{position:sticky;top:0;background:var(--panel2)}
+#alttab thead th{position:sticky;top:0;background:var(--panel2);vertical-align:bottom;line-height:1.2;z-index:1}
+#alttab thead th:first-child{background:var(--panel2);z-index:2}
+#alttab .s{display:none}
+#alttitle{margin:.6rem 0 0}
+@media(max-width:700px){
+  #alt{padding:.6rem}
+  #alttab{font-size:.7rem}
+  #alttab th,#alttab td{padding:.35rem .15rem}
+  #alttab .l{display:none}#alttab .s{display:inline}
+}
 .about{margin-top:1.5rem}
 .about h2{font-size:1.8rem;text-transform:uppercase}
 .choices{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}

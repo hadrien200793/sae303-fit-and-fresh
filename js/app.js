@@ -108,10 +108,13 @@ function refresh(rescale){
 
 // ---------- Alternative textuelle à la carte : tableau de toutes les valeurs de l'année ----------
 function buildTable(){
+  const SHORT={a:'Prot. animales',p:'Prot. végétales',f:'Lipides',c:'Glucides'}; // intitulés courts pour le téléphone
   const rows=Object.entries(D).filter(([k,c])=>c.a[year-Y0]!=null)
     .map(([k,c])=>({n:c.n,v:CATS.map(x=>c[x.k][year-Y0])})).map(r=>({...r,t:d3.sum(r.v)})).sort((a,b)=>b.t-a.t);
-  $('#alttab').innerHTML=`<caption>Calories par personne et par jour en ${year} (kcal)</caption><thead><tr><th scope="col">Pays</th>${CATS.map(x=>`<th scope="col">${x.n}</th>`).join('')}<th scope="col">Total</th></tr></thead><tbody>`
-    +rows.map(r=>`<tr><th scope="row">${r.n}</th>${r.v.map(v=>`<td>${fmt.format(v)}</td>`).join('')}<td><b>${fmt.format(r.t)}</b></td></tr>`).join('')+'</tbody>';
+  $('#alttitle').textContent=`Calories par personne et par jour en ${year} (kcal), classées du total le plus élevé au plus bas.`;
+  // Le total (critère de tri) est placé juste après le nom du pays, pour rester visible sans défilement
+  $('#alttab').innerHTML=`<thead><tr><th scope="col">Pays</th><th scope="col">Total</th>${CATS.map(x=>`<th scope="col"><span class="l">${x.n}</span><span class="s">${SHORT[x.k]}</span></th>`).join('')}</tr></thead><tbody>`
+    +rows.map(r=>`<tr><th scope="row">${r.n}</th><td><b>${fmt.format(r.t)}</b></td>${r.v.map(v=>`<td>${fmt.format(v)}</td>`).join('')}</tr>`).join('')+'</tbody>';
 }
 $('#alt').addEventListener('toggle',()=>{if($('#alt').open)buildTable()});
 PETIT.addEventListener('change',()=>{if(D)refresh()});
