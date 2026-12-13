@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111815">
 <title>FitNFresh · Que mange le monde ? Calories par habitant, 1961-2024</title>
-<meta name="description" content="Carte interactive de l'évolution des apports en calories (protéines animales et végétales, lipides, glucides) dans 191 pays depuis 1961.">
+<meta name="description" content="Carte interactive des calories par habitant (protéines animales et végétales, lipides, glucides) dans 191 pays depuis 1961.">
 <meta property="og:title" content="FitNFresh · Que mange le monde ?">
-<meta property="og:description" content="60 ans d'alimentation mondiale en une carte interactive : calories par habitant, 1961-2024.">
+<meta property="og:description" content="Les calories disponibles par habitant dans 191 pays, de 1961 à 2024.">
 <meta property="og:type" content="website">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
@@ -28,7 +28,7 @@
     </svg>
     <span>Fit<span class="n">N</span>Fresh</span>
   </a>
-  <p class="baseline">La nutrition sous contrôle : 60 ans d'alimentation mondiale décodés.</p>
+  <p class="baseline">L'alimentation dans le monde depuis 1961, pays par pays</p>
   <a class="pill" href="mentions-legales.html">Mentions légales</a>
 </header>
 
@@ -36,7 +36,7 @@
 <div class="hero">
   <div>
     <h1>Que mange le monde ?</h1>
-    <p class="lead">Calories disponibles par personne et par jour dans 191 pays, réparties entre protéines animales, protéines végétales, lipides et glucides.</p>
+    <p class="lead">Les calories disponibles par personne et par jour dans 191 pays : protéines animales, protéines végétales, lipides et glucides.</p>
   </div>
   <div id="bigyear" aria-hidden="true">2024</div>
 </div>
@@ -45,24 +45,24 @@
 <p id="yearlive" class="sr" role="status"></p>
   <!-- Filtres : catégories (cumulables), classement, recherche -->
   <div class="bar" role="group" aria-label="Filtres">
-    <div class="grp" id="cats"><span>Afficher</span></div>
-    <div class="grp"><span>Vue</span>
+    <div class="grp g-cats" id="cats"><span>Nutriments</span></div>
+    <div class="grp g-view"><span>Carte en</span>
       <button class="seg" id="vcol" aria-pressed="true">Couleurs</button>
       <button class="seg" id="vsym" aria-pressed="false">Symboles</button>
     </div>
-    <div class="grp"><span>Classer</span>
+    <div class="grp g-rank"><span>Classement</span>
       <button class="seg" id="mtop" aria-pressed="true">Les plus élevés</button>
       <button class="seg" id="mbot" aria-pressed="false">Les plus bas</button>
     </div>
-    <div class="grp">
-      <label for="pick">Rechercher un pays</label>
+    <div class="grp g-search">
+      <label for="pick">Chercher un pays</label>
       <input id="pick" type="search" list="countries" autocomplete="off" placeholder="Ex : Japon">
       <datalist id="countries"></datalist>
-      <button id="resetview" type="button">Réinitialiser la vue</button>
+      <button id="resetview" type="button">Recentrer la carte</button>
       <span id="smsg" role="status"></span>
     </div>
-    <div class="grp">
-      <input type="checkbox" id="seuilOn"><label for="seuilOn">Mettre en valeur les pays ≥</label>
+    <div class="grp g-seuil">
+      <input type="checkbox" id="seuilOn"><label for="seuilOn">Surligner les pays à partir de</label>
       <input type="number" id="seuil" min="0" step="50" value="0" aria-label="Seuil en kcal"><span>kcal</span>
       <span id="seuilN" role="status"></span>
     </div>
@@ -83,11 +83,11 @@
       </div>
       <svg id="map" viewBox="0 0 960 500" role="img" aria-label="Carte du monde colorée selon la sélection. La liste du classement donne les mêmes informations en texte."></svg>
       <p id="mapmsg">Chargement de la carte…</p>
-      <p class="hint mouse">Molette pour zoomer, glisser pour déplacer, survol pour le détail, clic pour ouvrir la fiche d'un pays.</p>
-      <p class="hint touch">Pincez pour zoomer, glissez pour déplacer, touchez un pays pour ouvrir sa fiche.</p>
+      <p class="hint mouse">Zoomez avec la molette et faites glisser la carte. Survolez un pays pour voir ses chiffres, cliquez pour ouvrir sa fiche.</p>
+      <p class="hint touch">Pincez pour zoomer et faites glisser la carte. Touchez un pays pour ouvrir sa fiche.</p>
       <div id="legend"></div>
     </section>
-    <aside class="card" aria-live="polite">
+    <aside class="card">
       <h2 id="rkt"></h2>
       <p id="rkn" class="note"></p>
       <ol id="rank"></ol>
@@ -96,7 +96,7 @@
 
   <!-- Alternative textuelle à la carte (accessibilité, petits écrans) -->
   <details class="card" id="alt">
-    <summary>Voir toutes les données en tableau (alternative textuelle à la carte)</summary>
+    <summary>Voir toutes les données de la carte en tableau</summary>
     <p id="alttitle" class="note"></p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="Tableau des calories par pays"><table id="alttab" aria-labelledby="alttitle"></table></div>
   </details>
@@ -104,32 +104,32 @@
   <!-- Texte d'accompagnement : constats issus des données -->
   <section class="story" aria-labelledby="st">
     <h2 id="st">Ce que montrent les données</h2>
-    <p>L'apport moyen est passé d'environ <b>2 290 kcal</b> par personne et par jour en 1961 à <b>2 990 kcal</b> en 2024 (moyenne simple des pays). La hausse vient surtout des lipides et des glucides.</p>
-    <p>La Chine illustre le basculement : ses lipides sont passés de <b>133 à 879 kcal</b> et ses protéines animales de <b>13 à 212 kcal</b>, pour un total qui a plus que doublé (1 426 à 3 496 kcal).</p>
-    <p>Aux États-Unis, les lipides atteignent <b>1 661 kcal</b> en 2024 contre 1 023 en 1961. En France, ils passent de 949 à 1 329 kcal tandis que les glucides reculent de 1 799 à 1 632 kcal.</p>
-    <p>Les écarts restent très grands : en 2024, l'Islande fournit <b>419 kcal</b> de protéines animales par habitant, la République démocratique du Congo <b>15 kcal</b>.</p>
+    <p>En moyenne, on est passé d'environ <b>2 290 kcal</b> par personne et par jour en 1961 à <b>2 990 kcal</b> en 2024 (moyenne simple des pays). Ce sont surtout les lipides et les glucides qui augmentent.</p>
+    <p>En Chine, le changement est net. Les lipides passent de <b>133 à 879 kcal</b>, les protéines animales de <b>13 à 212 kcal</b>, et le total fait plus que doubler (de 1 426 à 3 496 kcal).</p>
+    <p>Aux États-Unis, les lipides atteignent <b>1 661 kcal</b> en 2024, contre 1 023 en 1961. En France, ils montent de 949 à 1 329 kcal pendant que les glucides baissent de 1 799 à 1 632 kcal.</p>
+    <p>D'un pays à l'autre, l'écart reste énorme. En 2024, les protéines animales représentent <b>419 kcal</b> par habitant en Islande et <b>15 kcal</b> en République démocratique du Congo.</p>
   </section>
 
   <!-- Justification des choix de visualisation -->
   <section class="about" aria-labelledby="ab">
-    <h2 id="ab">Pourquoi ces visualisations ?</h2>
+    <h2 id="ab">Pourquoi ces graphiques ?</h2>
     <div class="choices">
-      <article><h3>Carte en couleurs</h3><p>Pour comparer tous les pays d'un coup d'œil. Les écarts de kcal entre pays étant faibles, l'échelle est découpée en six classes (quantiles) : les teintes sombres dominent et les pays du haut du classement ressortent.</p></article>
-      <article><h3>Symboles proportionnels</h3><p>Une icône par pays, dont la taille suit le rang : un classement lisible, même pour les petits États. Une icône par catégorie, un simple rond quand on en combine plusieurs.</p></article>
-      <article><h3>Frise et lecture animée</h3><p>Le phénomène évolue : la frise de 1961 à 2024 et le bouton Lecture montrent le changement année après année, avec des seuils de couleur constants pour rester comparables.</p></article>
-      <article><h3>Aires empilées, jauges et assiette</h3><p>Pour une composition : la part de chaque catégorie dans le total, et comment elle change sur 60 ans dans un pays.</p></article>
+      <article><h3>Carte en couleurs</h3><p>Elle permet de comparer tous les pays en même temps. Beaucoup ont des valeurs proches, donc nous utilisons six classes de tailles différentes (quantiles) : la plupart des valeurs restent sombres et les plus élevées ressortent.</p></article>
+      <article><h3>Symboles</h3><p>Chaque pays reçoit une icône dont la taille suit son rang, ce qui rend aussi les petits États visibles. Avec un seul nutriment, l'icône le représente. Avec plusieurs, c'est un rond.</p></article>
+      <article><h3>Frise des années</h3><p>Déplacez le curseur ou lancez la lecture pour voir les années défiler de 1961 à 2024. Les seuils de couleur ne changent pas d'une année à l'autre, pour pouvoir comparer.</p></article>
+      <article><h3>Aires empilées, jauges et assiette</h3><p>Dans la fiche d'un pays, ils montrent la part de chaque nutriment dans le total et son évolution depuis 1961.</p></article>
     </div>
   </section>
 
   <!-- À propos -->
   <section class="card apropos" aria-labelledby="ap">
     <h2 id="ap">À propos</h2>
-    <p>FitNFresh est un projet pédagogique réalisé par Hadrien Cornillard et Pepito Boisseau-Sable (BUT MMI, IUT de Marne-la-Vallée, SAÉ 3.03). Les données viennent de la FAO (bilans alimentaires), traitées par Our World in Data : il s'agit de calories <b>disponibles</b> par habitant, pas de calories réellement mangées. Les glucides sont déduits du total, des protéines et des lipides. Voir les <a href="mentions-legales.html">mentions légales</a>.</p>
+    <p>Nous sommes Hadrien Cornillard et Pepito Boisseau-Sable, étudiants en BUT MMI à l'IUT de Marne-la-Vallée. FitNFresh est notre projet pour la SAÉ 3.03. Les données viennent des bilans alimentaires de la FAO, traités par Our World in Data. Elles mesurent les calories <b>disponibles</b> par habitant, pas celles réellement mangées. Les glucides sont déduits du total, des protéines et des lipides. Voir les <a href="mentions-legales.html">mentions légales</a>.</p>
   </section>
 
   <!-- Vidéo de présentation, lecteur piloté en JavaScript (js/video.js) -->
   <section class="card video" aria-labelledby="vt">
-    <h2 id="vt">Vidéo de présentation du projet</h2>
+    <h2 id="vt">Le projet en vidéo</h2>
     <div class="videos">
       <video id="vid" preload="metadata" playsinline>
         <source src="media/presentation.mp4" type="video/mp4">
@@ -141,17 +141,20 @@
     <p id="vmsg" class="note" role="status"></p>
     <div class="vtime"><span id="vcur">00:00</span><input type="range" id="vseek" min="0" max="0" step="0.1" value="0" aria-label="Position dans la vidéo"><span id="vtot">00:00</span></div>
     <div class="controls">
+      <div class="ctl-main">
+      <button id="vback" type="button" aria-label="Reculer de 5 secondes">−5 s</button>
       <button id="vplay" type="button">▶ Lecture</button>
-      <button id="vreplay" type="button">Rejouer</button>
+      <button id="vfwd" type="button" aria-label="Avancer de 5 secondes">+5 s</button>
+      <button id="vreplay" type="button">Revoir du début</button>
       <button id="vmute" type="button">Couper le son</button>
-      <button id="vback" type="button">−5 s</button>
-      <button id="vfwd" type="button">+5 s</button>
+      </div><div class="ctl-extra">
       <span>Vitesse <b id="vrate">x1,00</b></span>
       <button id="vslow" type="button" aria-label="Ralentir de 0,25">−0,25</button>
       <button id="vfast" type="button" aria-label="Accélérer de 0,25">+0,25</button>
       <button id="vsnap" type="button">Capturer une image</button>
+      </div>
     </div>
-    <details><summary>Transcription textuelle de la vidéo</summary>
+    <details><summary>Lire la transcription</summary>
       <p>Bonjour, nous sommes Hadrien et Pepito, étudiants en MMI. Notre projet, FitNFresh, répond à une question : que mange le monde, et comment cela a-t-il changé depuis 1961 ?</p>
       <p>Nous avons utilisé les données de la FAO, publiées par Our World in Data. Elles donnent les calories disponibles par habitant et par jour dans 191 pays, réparties entre protéines animales, protéines végétales, lipides et glucides, de 1961 à 2024.</p>
       <p>La carte colore chaque pays selon la catégorie choisie. Plus la teinte est vive, plus l'apport est élevé. L'échelle compte six classes, pour bien distinguer les pays du haut du classement. Avec la frise, on voit l'évolution année après année.</p>
@@ -171,7 +174,7 @@
   <section class="volet volet-invisible" id="volet">
     <button class="volet-btn" type="button" aria-expanded="false" aria-controls="volet-c">Sources et mentions</button>
     <div id="volet-c" inert>
-      <p>Données : FAO (2026), traitées par Our World in Data, licence CC BY 4.0. Visualisation : D3.js. Projet pédagogique SAÉ 3.03 (BUT MMI), IUT de Marne-la-Vallée.</p>
+      <p>Données : FAO (2026), traitées par Our World in Data, licence CC BY 4.0. Visualisation : D3.js. Projet étudiant (SAÉ 3.03, BUT MMI), IUT de Marne-la-Vallée.</p>
       <p><button id="openMeth" type="button">Comment sont calculées ces données ?</button> <a href="mentions-legales.html">Mentions légales complètes</a></p>
     </div>
   </section>
@@ -184,8 +187,8 @@
 <dialog id="meth" aria-labelledby="mt">
   <button class="close" id="mclose" type="button">Fermer</button>
   <h2 id="mt" style="font-size:1.6rem;margin:0">Comment sont calculées les calories ?</h2>
-  <p>La FAO fournit les calories totales, les protéines et les lipides ; les glucides sont déduits du reste avec ces coefficients. Zoomez sur le schéma avec les boutons.</p>
-  <div class="zoombar"><button id="mzin" type="button">Zoom +</button><button id="mzout" type="button">Zoom −</button></div>
+  <p>La FAO fournit les calories totales, les protéines et les lipides. Les glucides correspondent au reste, calculé avec les coefficients du schéma.</p>
+  <div class="zoombar"><button id="mzin" type="button">Agrandir</button><button id="mzout" type="button">Réduire</button></div>
   <div class="zoomwrap"><div id="mschema"></div></div>
 </dialog>
 
