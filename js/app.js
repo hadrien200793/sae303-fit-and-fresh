@@ -83,7 +83,7 @@ function refresh(rescale){
   $('#bigyear').textContent=year;$('#yr').value=year;
   const label=[...sel].map(k=>NAME[k].toLowerCase()).join(' + ');
   const rk=ranking(),set=new Set(rk.map(x=>x[0]));
-  $('#rkt').textContent=`${nTop()} pays ${mode==='top'?'les plus élevés':'les plus bas'} en ${year} : ${label}`;
+  $('#rkt').textContent=`Les ${nTop()} apports les plus ${mode==='top'?'élevés':'faibles'} en ${year} : ${label}`;
   $('#rkn').textContent=sel.size===1?'':'Total en kcal des catégories cochées ; le détail apparaît au survol.';
   const max=Math.max(...rk.map(x=>x[1]));
   $('#rank').innerHTML=rk.map(([k,v],i)=>{const dt=detail(k,year);return `<li><button data-k="${k}" title="${dt}" aria-label="${D[k].n} : ${fmt.format(v)} kcal (${dt})"><span class="fill" style="width:${100*v/max}%;background:${BASE}"></span><span>${i+1}</span><span>${D[k].n}${sel.size>1?`<small class="det">${dt}</small>`:''}</span><span>${fmt.format(v)} kcal</span></button></li>`}).join('');

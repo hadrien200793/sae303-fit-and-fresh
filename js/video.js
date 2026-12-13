@@ -18,7 +18,7 @@
   // Les erreurs de chargement arrivent sur les <source> : on écoute en phase de capture et on attend le dernier format
   v.addEventListener('error',e=>{
     const sources=v.querySelectorAll('source');
-    if(e.target===sources[sources.length-1])q('#vmsg').textContent='La vidéo de présentation sera ajoutée ici (fichier media/presentation.mp4).';
+    if(e.target===sources[sources.length-1])q('#vmsg').textContent='La vidéo n\'a pas pu être chargée. La transcription ci-dessous reprend son contenu.';
   },true);
 
   q('#vplay').onclick=()=>v.paused?v.play():v.pause();
