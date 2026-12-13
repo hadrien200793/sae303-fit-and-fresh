@@ -240,3 +240,6 @@ button:not(:disabled):active{transform:translateY(1px)}
 summary:focus-visible{outline-offset:-3px}
 @media(max-width:700px){dialog{height:100dvh;max-height:100dvh}}
 @media(prefers-reduced-motion:reduce){button,.pill,input,summary{transition:none}}
+
+/* Classement : bordure discrète, le survol reste en vert */
+ol button{border-color:var(--line)}
