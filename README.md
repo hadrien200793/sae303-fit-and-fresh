@@ -8,12 +8,12 @@ Projet de la SAÉ 3.03 « Concevoir des visualisations de données » (BUT MMI, 
 
 ## Le sujet
 
-Que mange le monde, et qu'est-ce qui a changé depuis 1961 ? Le site met en évidence la hausse générale des apports (environ 2 290 kcal en 1961, 2 990 kcal en 2024 en moyenne par pays), le basculement de la Chine vers les lipides et les protéines animales, et les écarts persistants entre pays.
+Que mange le monde, et qu'est-ce qui a changé depuis 1961 ? Le site met en évidence la hausse générale des apports (environ 2 250 kcal en 1961, 2 970 kcal en 2024 en moyenne par pays), le basculement de la Chine vers les lipides et les protéines animales, et les écarts persistants entre pays.
 
 ## Fonctionnalités
 
 - Carte du monde colorée selon une ou plusieurs catégories, avec classement des pays les plus élevés ou les plus bas.
-- Vue « Symboles » : une icône par pays, de taille proportionnelle à son rang.
+- Vue « Symboles » : une icône par pays, dont la taille dépend de son rang.
 - Frise temporelle 1961-2024 et lecture animée.
 - Zoom, recherche de pays avec autocomplétion, seuil de mise en valeur.
 - Fiche pays : jauges, assiette animée (canvas), graphique en aires empilées.
