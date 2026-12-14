@@ -1,40 +1,80 @@
 WEBVTT
 
-00:00.000 --> 00:09.500
-Bonjour, nous sommes Adrien et Pepito, étudiants à MMI. Avec notre projet Fit & Fresh, nous avons voulu répondre à une question simple : que mange le monde
+00:00.000 --> 00:03.600
+Bonjour, nous sommes Hadrien et Pepito,
+étudiants en MMI.
 
-00:09.500 --> 00:19.000
-et comment notre alimentation a-t-elle évolué depuis 1961 ? Pour y répondre, nous nous sommes appuyés sur les données de la FAO, publiées par
+00:03.600 --> 00:08.500
+Avec notre projet Fit & Fresh,
+nous avons voulu répondre à une question simple :
 
-00:19.000 --> 00:29.500
-Our World in Data. Elle recense les calories disponibles par habitant et par jour dans 191 pays, répartis en quatre catégories : protéine animale,
+00:08.500 --> 00:14.500
+que mange le monde, et comment notre alimentation
+a-t-elle évolué depuis 1961 ?
 
-00:29.500 --> 00:39.500
-protéines végétales, lipides et glucides de 1961 à 2024. Sur notre carte interactive, chaque pays se colore selon la catégorie sélectionnée.
+00:14.500 --> 00:20.800
+Pour y répondre, nous nous sommes appuyés sur les données
+de la FAO, publiées par Our World in Data.
 
-00:39.500 --> 00:49.500
-Plus la teinte est vive, plus l'apport est élevé, avec une échelle en six classes pour bien distinguer les pays en tête. En jouant avec la frise chronologique, on observe les tendances
+00:20.800 --> 00:28.000
+Elle recense les calories disponibles par habitant et par jour
+dans 191 pays, répartis en quatre catégories :
 
-00:49.500 --> 00:59.500
-évoluer année après année. Il est aussi possible de croiser plusieurs catégories : les couleurs se mélangent, le classement additionne les calories et le survol affiche le détail précis.
+00:28.000 --> 00:34.500
+protéine animale, protéine végétale,
+lipides et glucides, de 1961 à 2024.
 
-00:59.500 --> 01:10.500
-Et si on bascule en vue symbole, chaque pays prend une icône adaptée : un pilon de poulet, une feuille, une goutte d'huile ou un épi de blé, dont la taille varie selon son rang.
+00:34.500 --> 00:39.800
+Sur notre carte interactive, chaque pays se colore
+selon la catégorie sélectionnée.
 
-01:10.500 --> 01:20.000
-Lorsqu'on cumule plusieurs critères, ces icônes laissent place à des cercles proportionnels plus lisibles. Pour faciliter l'exploration, on peut zoomer, rechercher un pays
+00:39.800 --> 00:46.800
+Plus la teinte est vive, plus l'apport est élevé,
+avec une échelle en six classes pour bien distinguer les pays en tête.
 
-01:20.000 --> 01:30.000
-précis, ou mettre en valeur ce qui dépasse un certain seuil de calories. En cliquant sur un pays, sa fiche détaillée s'ouvre avec des jauges, une assiette animée et un
+00:46.800 --> 00:51.800
+En jouant avec la frise chronologique,
+on observe les tendances évoluer année après année.
 
-01:30.000 --> 01:40.000
-graphique d'évolution depuis 1961. Enfin, nous avons soigné l'expérience sur tous les supports. Sur mobile, les interactions sont pensées pour le tactile et le classement s'adapte.
+00:51.800 --> 00:59.600
+Il est aussi possible de croiser plusieurs catégories : les couleurs
+se mélangent, le classement additionne les calories et le survol affiche le détail précis.
 
-01:40.000 --> 01:51.000
-Le site est aussi utilisable au clavier et propose une alternative textuelle complète sous forme de tableau. Techniquement, tout a été codé en HTML, CSS et JavaScript
+00:59.600 --> 01:05.200
+Et si on bascule en vue symbole,
+chaque pays prend une icône adaptée :
 
-01:51.000 --> 02:00.000
-avec la bibliothèque D3.js. Et tout est hébergé avec le site sans service externe dans le respect des sources et des licences.
+01:05.200 --> 01:10.600
+un pilon de poulet, une feuille, une goutte d'huile ou un épi de blé,
+dont la taille varie selon son rang.
 
-02:00.000 --> 02:05.166
+01:10.600 --> 01:16.200
+Lorsqu'on cumule plusieurs critères, ces icônes laissent place
+à des cercles proportionnels plus lisibles.
+
+01:16.200 --> 01:23.800
+Pour faciliter l'exploration, on peut zoomer, rechercher un pays précis
+ou mettre en valeur ce qui dépasse un certain seuil de calories.
+
+01:23.800 --> 01:32.200
+En cliquant sur un pays, sa fiche détaillée s'ouvre avec des jauges,
+une assiette animée et un graphique d'évolution depuis 1961.
+
+01:32.200 --> 01:39.500
+Enfin, nous avons soigné l'expérience sur tous les supports.
+Sur mobile, les interactions sont pensées pour le tactile et le classement s'adapte.
+
+01:39.500 --> 01:45.500
+Le site est aussi utilisable au clavier et propose
+une alternative textuelle complète sous forme de tableau.
+
+01:45.500 --> 01:52.500
+Techniquement, tout a été codé en HTML, CSS et JavaScript
+avec la bibliothèque D3.js.
+
+01:52.500 --> 01:59.500
+Et tout est hébergé avec le site sans service externe,
+dans le respect des sources et des licences.
+
+01:59.500 --> 02:02.000
 Merci de votre attention.
