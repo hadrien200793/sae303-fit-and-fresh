@@ -30,13 +30,17 @@ HTML, CSS et JavaScript sans framework, [D3.js](https://d3js.org) 7.9, SVG, Canv
 
 ## Structure
 
-```
-index.html, mentions-legales.html
-css/style.css
-js/app.js (carte, filtres, fiche pays) · js/panels.js (volet, modale) · js/video.js (lecteur)
-data/donnees.json · data/countries.geo.json (fond de carte)
-vendor/ (D3.js) · fonts/ (DM Sans) · media/ (vidéo et sous-titres)
-```
+- `index.html` : page principale (carte interactive, frise temporelle, fiche pays)
+- `mentions-legales.html` : mentions légales et crédits
+- `css/style.css` : styles et adaptation mobile
+- `js/app.js` : carte du monde, filtres, recherche et fiche pays
+- `js/panels.js` : gestion des volets et de la modale
+- `js/video.js` : lecteur vidéo personnalisé
+- `data/donnees.json` : données nutritionnelles des 191 pays (1961–2024)
+- `data/countries.geo.json` : tracés géographiques pour le fond de carte
+- `vendor/` : bibliothèque D3.js 7.9 (licence ISC)
+- `fonts/` : police DM Sans (licence SIL OFL 1.1)
+- `media/` : vidéo de présentation et fichier de sous-titres
 
 ## Lancer en local
 
